@@ -27,4 +27,5 @@ En la **lógica de negocio**, esto es importante porque garantiza que cada licen
 ![alt](https://github.com/miguelangel17z/tracks4u/blob/main/MediaWiki/diagramaBuilder.png)
 
 Pruebas con html basico:
-![alt](https://github.com/miguelangel17z/tracks4u/blob/main/MediaWiki/pruebaBuilder.jpeg)
+
+![alt2](https://github.com/miguelangel17z/tracks4u/blob/main/MediaWiki/pruebaBuilder.jpeg)
