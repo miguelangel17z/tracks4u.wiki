@@ -1,4 +1,9 @@
-Diagrama de como interactúa la vista con el servicio y el builder: 
+## Implementación del patrón Builder
 
+El `LicenseBuilder` es responsable de:
+- Recibir los datos necesarios para la licencia de forma progresiva (`user`, `track`, `license_type`)
+- Validar que la información requerida esté completa y sea válida
+- Construir y persistir la entidad `License`
 
-![Image]()
+En la **Logica de negocio** esto es importante ya que se le asignara una licencia a un 'track' relacionando a un usuario especifico cuando realice una compra.
+
