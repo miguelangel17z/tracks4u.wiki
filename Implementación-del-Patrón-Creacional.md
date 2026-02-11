@@ -29,3 +29,77 @@ En la **lógica de negocio**, esto es importante porque garantiza que cada licen
 Pruebas con html basico:
 
 ![alt2](https://github.com/miguelangel17z/tracks4u/blob/main/MediaWiki/pruebaBuilder.jpeg)
+
+
+## Módulo: Gestión de Tracks
+
+- **Problema** 
+La subida de tracks implicaba guardar el archivo, validar datos y enviar notificaciones por email, todo mezclado en la vista. Además, en desarrollo se necesitaba simular el envío de emails sin usar un servidor SMTP real, mientras que en producción se requería envío real de emails, en este caso como es una prueba se hizo a través de mailtrap. 
+
+- **Solución Arquitectónica** 
+
+- **Service Layer** 
+Se creó `service.py` en la app tracks para orquestar el flujo de creación de tracks y separar la lógica de negocio de las vistas.
+
+- **Factory Pattern** 
+`NotificationFactory` decide qué tipo de notificador usar:
+- **Modo MOCK**: Imprime el email en consola (desarrollo)
+- **Modo REAL**: Envía emails reales a través de Mailtrap (producción)
+
+El comportamiento se controla mediante la variable de entorno `NOTIFICATION_MODE`.
+
+## Snippet Clave
+```python
+# services.py
+class TrackService:
+    @staticmethod
+    def crear_track(title: str, audio_file, price: float, bpm: int, 
+                   notificar_admin: bool = True) -> Track:
+        track = Track.objects.create(
+            title=title,
+            audio_file=audio_file,
+            price=price,
+            bpm=bpm
+        )
+        
+        if notificar_admin:
+            TrackService._notificar_track_subido(track)
+        
+        return track
+    
+    @staticmethod
+    def _notificar_track_subido(track: Track) -> bool:
+        notificador = NotificationFactory.crear_notificador(
+            tipo='email',
+            template_type='track_uploaded'
+        )
+        
+        contexto = {
+            'title': track.title,
+            'price': track.price,
+            'bpm': track.bpm,
+            'created_at': track.created_at.strftime('%Y-%m-%d %H:%M:%S')
+        }
+        
+        return notificador.enviar(
+            destinatario=settings.ADMIN_EMAIL,
+            contexto=contexto
+        )
+```
+```python
+# notifications/factory.py
+class NotificationFactory:
+    @staticmethod
+    def crear_notificador(tipo: str, template_type: str):
+        mode = settings.NOTIFICATION_MODE
+        
+        if tipo == 'email':
+            if mode == 'MOCK':
+                return MockEmailNotifier(template_type)
+            elif mode == 'REAL':
+                return EmailNotifier(template_type)
+```
+
+
+
+
