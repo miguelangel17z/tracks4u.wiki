@@ -99,7 +99,15 @@ class NotificationFactory:
             elif mode == 'REAL':
                 return EmailNotifier(template_type)
 ```
+### Pruebas: 
 
+- **Modo MOCK:**
+
+![alt](https://github.com/miguelangel17z/tracks4u/blob/8c1067eaca7995630f020ef5da6db61dc230bf25/MediaWiki/Prueba_MOCK_Notifi.jpeg)
+
+- **Modo REAL:**
+
+![alt](https://github.com/miguelangel17z/tracks4u/blob/8c1067eaca7995630f020ef5da6db61dc230bf25/MediaWiki/Prueba_REAL_Notifi.jpeg)
 
 
 
