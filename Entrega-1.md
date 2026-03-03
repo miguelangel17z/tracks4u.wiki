@@ -16,3 +16,12 @@ En la capa de notificación, TrackNotificationService solicita a NotificationFac
 Finalmente, el control regresa a la APIView que responde al cliente con un 201 CREATED y los datos del track recién creado.
 
 # Justificación Escalabilidad (API Gateway)
+
+
+El sistema está construido de forma que cada funcionalidad principal vive en su propia app independiente: tracks maneja todo lo relacionado con la música, users se encarga del registro y autenticación, y payment gestiona las licencias y compras. Cada una de estas apps expone sus propias vistas, serializers y servicios sin depender de las otras para funcionar.
+
+Esta separación es exactamente lo que se necesita para colocar un API Gateway al frente del sistema. Un API Gateway es simplemente un punto de entrada único que recibe todas las peticiones del cliente y las redirige a la parte del sistema que corresponde. En lugar de que el cliente conozca múltiples URLs, solo conoce una, y el gateway se encarga del resto.
+
+En el estado actual del proyecto, el gateway podría distribuir el tráfico de la siguiente manera: las peticiones a /api/users/ irían al servicio de usuarios, donde ya se maneja login, registro y actualización de perfil con sus propios tokens de autenticación. Las peticiones a /api/tracks/ irían al servicio de tracks, que gestiona la subida, listado y reproducción. Las peticiones a /api/payment/ irían al servicio de licencias, que cuando esté completamente implementado manejará la lógica de compra con la pasarela de pagos real.
+
+Otro aspecto que facilita esta escalabilidad es que la lógica de negocio está completamente separada de la capa HTTP. Los servicios como TrackCreatorService, AuthService o LicenseService no saben si la petición viene del gateway, de Postman o de un navegador. Esto significa que si en el futuro se decide dividir el sistema en microservicios independientes, cada app podría desplegarse por separado sin reescribir la lógica interna.
